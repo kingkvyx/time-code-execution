@@ -10,10 +10,10 @@ Foo timing
 ```
 
 ## how-to
-you need to define `TIME_FUNCTION_IMPLEMENTATION` in one of your source files before you include the library.  
+you need to define `TCE_IMPLEMENTATION` in one of your source files before you include the library.  
 ```C
-#define TIME_FUNCTION_IMPLEMENTATION
-#include "time-function.h"
+#define TCE_IMPLEMENTATION
+#include "tce.h"
 ``` 
 
 
