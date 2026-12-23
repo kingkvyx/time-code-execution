@@ -21,7 +21,9 @@ you need to define `TCE_IMPLEMENTATION` in one of your source files before you i
 ```C
 void Tce_set_timestamp(void);
 void Tce_print_time(char* label);
-
+```
+these are the normal functions.  
+```C
 void* Tce_time_function(void* (*func)(void*), void* func_handle, char* label);
 ```
 the first argument is a pointer to the function you want to time.  
