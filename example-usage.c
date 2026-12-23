@@ -3,27 +3,23 @@
         gcc example-usage.c
 */
 
-#define TIME_FUNCTION_IMPLEMENTATION
-#include "time-function.h"
+#define TCE_IMPLEMENTATION
+#include "tce.h"
 
 #include <stdio.h>
 
-void* Foo(void* handle);
 void* Bar(void* handle);
 
 int main(void) {
 
-    Time_function(&Foo, 0, "Foo timing");
+    Tce_set_timestamp();
+    printf("hello chat\n");
+    Tce_print_time("foo timing");
 
     int a = 9;
-    int* p_value = Time_function(&Bar, &a, "Bar timing");
+    int* p_value = Tce_time_function(&Bar, &a, "Bar timing");
     printf("\nvalue: %d\n", *p_value);
 
-    return 0;
-}
-
-void* Foo(void*) {
-    printf("\nhello chat");
     return 0;
 }
 

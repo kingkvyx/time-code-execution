@@ -1,6 +1,6 @@
 ## about
 
-probably only works on x86 with GCC.  
+probably only works on x86/64 with GCC.  
 
 two things are measured: cpu clock cycles and real time.  
 ```
@@ -17,9 +17,12 @@ you need to define `TIME_FUNCTION_IMPLEMENTATION` in one of your source files be
 ``` 
 
 
-there's only one function:
+## functions
 ```C
-void* Time_function(void* (*func)(void*), void* func_handle, char* func_label);
+void Tce_set_timestamp();
+void Tce_print_time(char* label);
+
+void* Tce_time_function(void* (*func)(void*), void* func_handle, char* label);
 ```
 the first argument is a pointer to the function you want to time.  
 the second argument is a pointer that will be passed to your function when it's called.  
