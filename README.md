@@ -19,7 +19,7 @@ you need to define `TIME_FUNCTION_IMPLEMENTATION` in one of your source files be
 
 ## functions
 ```C
-void Tce_set_timestamp();
+void Tce_set_timestamp(void);
 void Tce_print_time(char* label);
 
 void* Tce_time_function(void* (*func)(void*), void* func_handle, char* label);
