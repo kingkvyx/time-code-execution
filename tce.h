@@ -40,7 +40,7 @@ OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 */
 /* TODO: change at what threshold real time is estimated based on the operating system, because i've heard linux timings can be more granular than windows */
 
-void Tce_set_timestamp();
+void Tce_set_timestamp(void);
 void Tce_print_time(char* label);
 void* Tce_time_function(void* (*func)(void*), void* func_handle, char* label);
 
@@ -57,7 +57,7 @@ float tce__assumed_cpu_clock_speed = 4500; /* the unit is megahertz (MHz) */
     TODO (maybe): estimate or query cpu clock speed
 */
 
-const char* tce__time_denominations[4] = { "ns", "us", "ms", "s" };
+const char* tce__time_denominations[4] = { "ns", "us", "ms", "s" }; /* feel free to change these */
 const float tce__pow_1000_lookup_table[5] = { 1, 1000, 1000000, 1000000000, 1000000000000 };
 
 double Tce__fyl2x(double anti_logarithm, double multiplier) {
@@ -74,7 +74,7 @@ thread_local uint64_t tce__rdtsc_timestamp_before_wall_clock_timer_start;
 thread_local uint64_t tce__cpu_cycles_timer_start;
 thread_local struct timespec tce__wall_clock_timer_start;
 
-void Tce_set_timestamp() {
+void Tce_set_timestamp(void) {
     tce__rdtsc_timestamp_before_wall_clock_timer_start = __rdtsc();
     clock_gettime(CLOCK_REALTIME, &tce__wall_clock_timer_start);
     tce__cpu_cycles_timer_start = __rdtsc();
@@ -209,14 +209,22 @@ void* Tce_time_function(void* (*func)(void*), void* func_handle, char* label) {
 
     if (f_timer_nanoseconds < 1000) { /* 1 microsecond */
         /* estimate time based on cpu clock cycles */
-        printf("\n   ~%.0f ns", cpu_cycles / (tce__assumed_cpu_clock_speed * 0.001));
+        printf(
+            "\n   ~%.0f %s",
+            cpu_cycles / (tce__assumed_cpu_clock_speed * 0.001),
+            tce__time_denominations[0]
+        );
     } else if (f_timer_nanoseconds < 10000) { /* 10 microseconds */
         /* interpolate between real time and cpu cycle estimate */
         float real_time_weight = (float)(f_timer_nanoseconds / 1000); /* 10 is 100%, 1 is 0%, 2 is 50% */
         f_timer_scaled_by_denomination = (real_time_weight - 1) * real_time_weight;
         f_timer_scaled_by_denomination += (cpu_cycles / tce__assumed_cpu_clock_speed);
         f_timer_scaled_by_denomination /= real_time_weight;
-        printf("\n   ~%.2f us", f_timer_scaled_by_denomination);
+        printf(
+            "\n   ~%.2f %s",
+            f_timer_scaled_by_denomination,
+            tce__time_denominations[1]
+        );
     } else if (f_timer_nanoseconds < 100000000000) { /* 100 seconds */
         /* there's an unreachable bug where this block's printf doesn't show up in the terminal
            if the time we measured is too short. i don't know why. */
@@ -226,10 +234,19 @@ void* Tce_time_function(void* (*func)(void*), void* func_handle, char* label) {
         f_timer_scaled_by_denomination = (float)(f_timer_nanoseconds / tce__pow_1000_lookup_table[timer_logarithm_1000]);
         timer_logarithm -= timer_logarithm_1000 * 3;
         /* accurate within 100 nanoseconds */
-        printf("\n    %.*f %s", 2 - timer_logarithm, f_timer_scaled_by_denomination, tce__time_denominations[timer_logarithm_1000]);
+        printf(
+            "\n    %.*f %s",
+            2 - timer_logarithm,
+            f_timer_scaled_by_denomination,
+            tce__time_denominations[timer_logarithm_1000]
+        );
     } else {
         f_timer_scaled_by_denomination = f_timer_nanoseconds / 1000000000;
-        printf("\n    %.0f s", f_timer_scaled_by_denomination);
+        printf(
+            "\n    %.0f %s",
+            f_timer_scaled_by_denomination,
+            tce__time_denominations[3]
+        );
     }
 
     return func_return_value;
