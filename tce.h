@@ -30,16 +30,6 @@ OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 #ifndef TCE_H_
 #define TCE_H_
 
-#include <stdint.h>
-#include <stdio.h>
-#include <inttypes.h>
-#include <time.h> /* for clock_gettime(). i thought i read there was some portability issue with this header or this function though */
-#include <x86intrin.h> /* for __rdtsc(). i think this doesn't work if you're not using gcc */
-/* TODO: change the header file (and functions) if we can't use x86intrin.h
-     #ifndef __GNUC__
-*/
-/* TODO: change at what threshold real time is estimated based on the operating system, because i've heard linux timings can be more granular than windows */
-
 void Tce_set_timestamp(void);
 void Tce_print_time(char* label);
 void* Tce_time_function(void* (*func)(void*), void* func_handle, char* label);
@@ -49,6 +39,18 @@ extern float tce__assumed_cpu_clock_speed;
 #endif /* TCE_H_ */
 
 #ifdef TCE_IMPLEMENTATION
+
+#include <stdint.h>
+#include <stdio.h>
+#include <inttypes.h>
+#include <time.h> /* for clock_gettime(). i thought i read there was some portability issue with this header or this function though */
+#include <x86intrin.h> /* for __rdtsc(). i think this doesn't work if you're not using gcc */
+/*
+    TODO: change the header file (and functions) if we can't use x86intrin.h
+        #ifndef __GNUC__
+    change at what threshold real time is estimated based on the operating system, because i've heard linux timings can be more granular than windows
+    consider removing Tce_time_function
+*/
 
 float tce__assumed_cpu_clock_speed = 4500; /* the unit is megahertz (MHz) */
 /*
